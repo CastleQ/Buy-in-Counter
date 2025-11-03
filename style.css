@@ -88,3 +88,9 @@ input.chip-input { text-align: center; }
 .delete-button { background-color: #ff4d4d; }
 .game-item.is-checked .view-button,
 .game-item.is-checked .delete-button { display: inline-block; }
+
+/* --- C페이지 (최종 정산) 표 너비 추가 --- */
+/* (이전 코드는 그대로 두고, 이 부분만 맨 아래에 추가하세요) */
+#final-summary-table th:nth-child(1), #final-summary-table td:nth-child(1) { width: 30%; } /* 이름 */
+#final-summary-table th:nth-child(2), #final-summary-table td:nth-child(2) { width: 30%; } /* 총 바인 수 */
+#final-summary-table th:nth-child(3), #final-summary-table td:nth-child(3) { width: 40%; } /* 최종 프라이즈 */
