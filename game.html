@@ -8,6 +8,7 @@
 </head>
 <body>
     <div class="container">
+        <!-- 페이지 A: 바인 현황 입력 -->
         <div id="page-a">
             <div class="game-title-container">
                 <label for="game-name">
@@ -51,6 +52,8 @@
             </div>
             <button id="go-to-b-button" class="btn btn-primary btn-full">게임 종료 및 칩 정산 입력</button>
         </div>
+
+        <!-- 페이지 B: 최종 칩 정산 입력 -->
         <div id="page-b" style="display: none;">
             <h2>최종 칩 정산</h2>
             <button id="back-to-a-button" class="btn btn-secondary">← 바인 현황 수정하기</button>
@@ -74,6 +77,23 @@
             <button id="save-game-button" class="btn btn-success btn-full">이 게임 결과 저장하고 홈으로</button>
         </div>
     </div>
+
+    <!-- [NEW: 확률계산기 플로팅 버튼 추가] -->
+    <div id="floating-calc-btn" class="floating-calc-btn">
+        확률<br>계산기
+    </div>
+
+    <!-- [NEW: 확률계산기 안내용 커스텀 모달 추가] -->
+    <div id="custom-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <p id="modal-message">메시지 내용</p>
+            <div class="modal-buttons">
+                <button id="modal-cancel" class="btn btn-secondary">취소</button>
+                <button id="modal-confirm" class="btn btn-delete-batch">이동</button>
+            </div>
+        </div>
+    </div>
+
     <script src="game.js"></script>
 </body>
 </html>

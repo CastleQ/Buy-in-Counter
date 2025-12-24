@@ -42,11 +42,11 @@ th { background-color: #f7f7f7; }
 #player-table th:nth-child(3) { width: 15%; white-space: pre-wrap; font-size: 12px; }
 #player-table th:nth-child(4) { width: 50%; }
 
-/* B페이지 표 너비 (수정된 부분) */
-#result-table th:nth-child(1), #result-table td:nth-child(1) { width: 28%; } /* 이름 (30% -> 28%) */
-#result-table th:nth-child(2), #result-table td:nth-child(2) { width: 15%; white-space: pre-wrap; font-size: 12px; } /* 바인 횟수 (15% 유지) */
-#result-table th:nth-child(3), #result-table td:nth-child(3) { width: 25%; } /* 남은 칩 수 (20% -> 25%) */
-#result-table th:nth-child(4), #result-table td:nth-child(4) { width: 32%; } /* 프라이즈 (35% -> 32%) */
+/* B페이지 표 너비 */
+#result-table th:nth-child(1), #result-table td:nth-child(1) { width: 28%; }
+#result-table th:nth-child(2), #result-table td:nth-child(2) { width: 15%; white-space: pre-wrap; font-size: 12px; }
+#result-table th:nth-child(3), #result-table td:nth-child(3) { width: 25%; }
+#result-table th:nth-child(4), #result-table td:nth-child(4) { width: 32%; }
 
 
 /* 버튼 공통 스타일 */
@@ -56,6 +56,27 @@ th { background-color: #f7f7f7; }
 .btn-primary { background-color: #007bff; }
 .btn-success { background-color: #28a745; }
 .btn-secondary { background-color: #6c757d; margin-bottom: 10px; }
+
+/* [기존: 일괄 삭제 버튼] */
+.btn-delete-batch { background-color: #dc3545; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; transition: background-color 0.2s; }
+.btn-delete-batch:hover { background-color: #c82333; }
+
+/* [기존: 하단 일괄 처리 버튼 그룹] */
+.batch-action-buttons { display: flex; gap: 10px; margin-top: 15px; }
+.batch-action-buttons .btn, .batch-action-buttons .btn-delete-batch { flex: 1; margin: 0; padding: 12px 5px; font-size: 14px; }
+
+/* [기존: 가져오기 관련 버튼] */
+.top-buttons { display: flex; flex-direction: column; gap: 5px; }
+.btn-import { background-color: #8671ad; margin-top: 5px; } 
+
+/* [기존: 커스텀 모달 스타일] */
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+.modal-content { background: white; padding: 20px; border-radius: 8px; max-width: 300px; width: 80%; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+.modal-buttons { display: flex; gap: 10px; margin-top: 20px; }
+.modal-buttons button { flex: 1; }
+
+/* [기존: 메시지 박스 스타일] */
+.message-box { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 10px 20px; border-radius: 20px; font-size: 14px; z-index: 1100; box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
 
 /* 핸디 액션 버튼 그룹 */
 .action-buttons { display: flex; justify-content: space-around; align-items: center; gap: 2px; }
@@ -82,15 +103,47 @@ input.chip-input { text-align: center; }
 #game-list .game-info { flex-grow: 1; }
 #game-list .game-info strong { font-size: 16px; }
 #game-list .game-date { font-size: 12px; color: #888; }
-#game-list input[type="checkbox"] { width: 30px; height: 30px; }
-.view-button, .delete-button { display: none; border: none; border-radius: 4px; padding: 5px 10px; cursor: pointer; font-size: 12px; color: white; margin-left: 5px; }
+#game-list input[type="checkbox"] { width: 30px; height: 30px; flex-shrink: 0; }
+
+/* 공유/보기/삭제 버튼 스타일 */
+.view-button, .delete-button, .share-button { display: none; border: none; border-radius: 4px; padding: 4px 9px; cursor: pointer; font-size: 10px; color: white; margin-left: 4px; }
+.share-button { background-color: #8671ad; }
 .view-button { background-color: #007bff; }
 .delete-button { background-color: #ff4d4d; }
+
 .game-item.is-checked .view-button,
-.game-item.is-checked .delete-button { display: inline-block; }
+.game-item.is-checked .delete-button,
+.game-item.is-checked .share-button { display: inline-block; }
 
 /* --- C페이지 (최종 정산) 표 너비 추가 --- */
-/* (이전 코드는 그대로 두고, 이 부분만 맨 아래에 추가하세요) */
-#final-summary-table th:nth-child(1), #final-summary-table td:nth-child(1) { width: 30%; } /* 이름 */
-#final-summary-table th:nth-child(2), #final-summary-table td:nth-child(2) { width: 30%; } /* 총 바인 수 */
-#final-summary-table th:nth-child(3), #final-summary-table td:nth-child(3) { width: 40%; } /* 최종 프라이즈 */
+#final-summary-table th:nth-child(1), #final-summary-table td:nth-child(1) { width: 30%; } 
+#final-summary-table th:nth-child(2), #final-summary-table td:nth-child(2) { width: 30%; } 
+#final-summary-table th:nth-child(3), #final-summary-table td:nth-child(3) { width: 40%; } 
+
+/* [NEW: 확률계산기 플로팅 버튼 스타일] */
+.floating-calc-btn {
+    position: fixed;
+    bottom: 25px;         /* 우측 하단 고정 위치 */
+    right: 20px;
+    width: 65px;          /* 한 손 터치에 적절한 크기 */
+    height: 65px;
+    background-color: #b848b8;
+    color: #fff;
+    border-radius: 50%;   /* 완벽한 원형 */
+    border: 2px solid #fff;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    font-size: 12px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.2;
+    cursor: pointer;
+    z-index: 2000;        /* 다른 요소에 가려지지 않게 최상단 설정 */
+    transition: transform 0.2s ease;
+}
+
+.floating-calc-btn:active {
+    transform: scale(0.9); /* 터치 시 눌리는 효과 */
+}

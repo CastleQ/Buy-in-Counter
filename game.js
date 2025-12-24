@@ -16,11 +16,41 @@ document.addEventListener('DOMContentLoaded', () => {
     const backToAButton = document.getElementById('back-to-a-button');
     const loadPlayersButton = document.getElementById('load-previous-players');
 
+    // [NEW: 확률계산기 및 모달 관련 요소 추가]
+    const floatingCalcBtn = document.getElementById('floating-calc-btn');
+    const modal = document.getElementById('custom-modal');
+    const modalMessage = document.getElementById('modal-message');
+
     let players = [];
     let gameIdToUpdate = null;
     let isDirty = false;
 
     // ## 2. 기능 함수들
+
+    // [NEW: 커스텀 컨펌 모달 제어 함수]
+    function showConfirm(msg, onConfirm) {
+        if (!modal) return;
+        // \n 줄바꿈이 적용되도록 innerText 사용
+        modalMessage.innerText = msg;
+        modal.style.display = 'flex';
+        
+        const currentConfirmBtn = document.getElementById('modal-confirm');
+        const newConfirmBtn = currentConfirmBtn.cloneNode(true);
+        currentConfirmBtn.parentNode.replaceChild(newConfirmBtn, currentConfirmBtn);
+        
+        const currentCancelBtn = document.getElementById('modal-cancel');
+        const newCancelBtn = currentCancelBtn.cloneNode(true);
+        currentCancelBtn.parentNode.replaceChild(newCancelBtn, currentCancelBtn);
+        
+        newConfirmBtn.onclick = () => {
+            modal.style.display = 'none';
+            onConfirm();
+        };
+        newCancelBtn.onclick = () => {
+            modal.style.display = 'none';
+        };
+    }
+
     function updateStartingChips() {
         const buyInAmount = Number(buyInAmountInput.value) || 0;
         startingChipsDisplay.textContent = (buyInAmount * 10).toLocaleString();
@@ -57,6 +87,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ## 3. 이벤트 처리
+    
+    // [NEW: 확률계산기 버튼 클릭 이벤트]
+    if (floatingCalcBtn) {
+        floatingCalcBtn.addEventListener('click', () => {
+            // 줄바꿈이 포함된 경고창 띄우기
+            showConfirm('새로운 창이 열립니다. 이동하시겠습니까?\n(게임 기록은 유지됩니다)', () => {
+                window.open('https://runnerrunner.co.kr/calc', '_blank');
+            });
+        });
+    }
+
     buyInUpBtn.addEventListener('click', () => {
         isDirty = true;
         buyInAmountInput.stepUp();
@@ -243,7 +284,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // ## 4. 초기화 로직
     const gameToViewJSON = sessionStorage.getItem('gameToView');
     if (gameToViewJSON) {
-        // '보기/수정 모드'일 때
         const gameData = JSON.parse(gameToViewJSON);
         gameIdToUpdate = gameData.id;
         gameNameInput.value = gameData.name;
@@ -260,14 +300,9 @@ document.addEventListener('DOMContentLoaded', () => {
         sessionStorage.removeItem('gameToView');
         pageA.style.display = 'none';
         pageB.style.display = 'block';
-        
-        // === '보기 모드'일 때 버튼 숨기기 추가 ===
         backToAButton.style.display = 'none';
-        // ======================================
-
         renderB();
     } else {
-        // '새 게임 모드'일 때
         for (let i = 0; i < 12; i++) {
             players.push({ id: i, name: '', buyInCount: 0, chips: 0, prize: 0 });
         }
@@ -282,7 +317,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initialRenderA();
     updateTotals();
     
-    // ## 5. 페이지 이탈 방지 경고창 추가
+    // ## 5. 페이지 이탈 방지 경고창
     window.addEventListener('beforeunload', (event) => {
         if (isDirty) {
             event.preventDefault();
