@@ -72,7 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const row = document.createElement('tr');
             row.innerHTML = `
                 <td>${index + 1}</td>
-                <td><input type="text" class="player-name" data-id="${index}" value="${player.name}"></td>
+                <td><input type="text" class="player-name" data-id="${index}" value="${esc(player.name)}"></td>
                 <td><span class="buy-in-count" data-id="${index}">${player.buyInCount}</span></td>
                 <td>
                     <div class="action-buttons">
@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.target.classList.contains('player-name')) {
             isDirty = true;
             const id = e.target.dataset.id;
-            const name = e.target.value;
+            const name = e.target.value.trim();
             players[id].name = name;
             if (name && players[id].buyInCount === 0) {
                 players[id].buyInCount = 1;
@@ -189,7 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
     goToBButton.addEventListener('click', () => {
         const nameInputs = document.querySelectorAll('.player-name');
         nameInputs.forEach((input, index) => {
-            players[index].name = input.value;
+            players[index].name = input.value.trim();
         });
         if (confirm('게임을 종료하고 칩 정산으로 넘어가시겠습니까?')) {
             pageA.style.display = 'none';
@@ -220,7 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
             totalBuyInForB += player.buyInCount;
             const row = document.createElement('tr');
             const prizeClass = player.prize > 0 ? 'prize-plus' : (player.prize < 0 ? 'prize-minus' : '');
-            row.innerHTML = `<td>${player.name}</td><td>${player.buyInCount}</td><td><input type="number" class="chip-input" data-id="${player.id}" value="${player.chips}"></td><td class="${prizeClass}">₩${player.prize.toLocaleString()}</td>`;
+            row.innerHTML = `<td>${esc(player.name)}</td><td>${player.buyInCount}</td><td><input type="number" class="chip-input" data-id="${player.id}" value="${player.chips}"></td><td class="${prizeClass}">₩${player.prize.toLocaleString()}</td>`;
             playerListB.appendChild(row);
         });
         
@@ -255,8 +255,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     saveGameButton.addEventListener('click', () => {
-        isDirty = false;
         if (!gameNameInput.value) { alert('게임 이름을 입력해주세요.'); return; }
+        isDirty = false;
         let allGames = JSON.parse(localStorage.getItem('holdemGames')) || [];
         const currentPlayersData = players.filter(p => p.name).map(p => ({
             id: p.id, name: p.name, buyInCount: p.buyInCount, chips: p.chips, prize: p.prize

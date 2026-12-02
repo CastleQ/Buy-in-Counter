@@ -21,6 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     selectedGames.forEach(game => {
         game.players.forEach(player => {
+            player.name = String(player.name).trim(); // 예전 기록의 "철수 " 같은 끝 공백도 같은 사람으로 합친다
             if (!finalTally[player.name]) {
                 // 'prize'와 'buyIns'를 0으로 초기화
                 finalTally[player.name] = { prize: 0, buyIns: 0 };
@@ -50,7 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // === 'totalBuyIns' 열을 표에 추가 ===
         row.innerHTML = `
-            <td>${playerName}</td>
+            <td>${esc(playerName)}</td>
             <td>${totalBuyIns}</td>
             <td class="${prizeClass}">₩${totalPrize.toLocaleString()}</td>
         `;

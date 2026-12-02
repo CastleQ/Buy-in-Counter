@@ -68,7 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
             gameItem.innerHTML = `
                 <input type="checkbox" class="game-checkbox" data-game-id="${game.id}">
                 <div class="game-info">
-                    <strong>${game.name}</strong>
+                    <strong>${esc(game.name)}</strong>
                     <div class="game-date">${gameDate}</div>
                 </div>
                 <!-- [NEW: 개별 항목에 공유 버튼 추가] -->
@@ -104,10 +104,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     tempInput.value = base64Code;
                     document.body.appendChild(tempInput);
                     tempInput.select();
-                    document.execCommand('copy'); // iFrame 호환을 위한 execCommand 사용
+                    const copied = document.execCommand('copy'); // iFrame 호환을 위한 execCommand 사용
                     document.body.removeChild(tempInput);
-                    
-                    showMessage('공유 코드가 복사되었습니다!');
+
+                    // 복사가 막힌 브라우저(아이폰 사파리 등)에서는 코드를 직접 보여줘 손으로 복사하게 한다
+                    if (copied) showMessage('공유 코드가 복사되었습니다!');
+                    else prompt('아래 코드를 길게 눌러 복사하세요.', base64Code);
                 } catch (err) {
                     showMessage('공유 코드 생성 실패');
                 }
@@ -166,13 +168,23 @@ document.addEventListener('DOMContentLoaded', () => {
                     return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
                 }).join(''));
                 
-                const importedGame = JSON.parse(decodedStr);
-                
-                if (!importedGame.name || !importedGame.players) throw new Error();
+                const g = JSON.parse(decodedStr);
+                if (!g.name || !Array.isArray(g.players) || !Number.isFinite(Number(g.id))) throw new Error();
 
-                // 새로운 ID 부여 및 이름에 말머리 추가
-                importedGame.id = Date.now();
-                importedGame.name = "[복사됨] " + importedGame.name;
+                // 남이 만든 데이터라 필요한 칸만, 글자는 글자로·숫자는 숫자로 다시 만든다
+                const importedGame = {
+                    id: Number(g.id), // 원래 번호(=게임 날짜)를 유지해야 두 번 가져오기를 막을 수 있다
+                    name: '[복사됨] ' + String(g.name),
+                    buyInAmount: Number(g.buyInAmount) || 0,
+                    players: g.players.map((p, i) => ({
+                        id: i, name: String(p.name ?? '').trim(),
+                        buyInCount: Number(p.buyInCount) || 0, chips: Number(p.chips) || 0, prize: Number(p.prize) || 0
+                    }))
+                };
+                if (allGames.some(game => String(game.id) === String(importedGame.id))) {
+                    showMessage('이미 가져온 기록입니다.');
+                    return;
+                }
 
                 allGames.push(importedGame);
                 localStorage.setItem('holdemGames', JSON.stringify(allGames));
