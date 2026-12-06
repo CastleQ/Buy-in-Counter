@@ -147,3 +147,5 @@ input.chip-input { text-align: center; }
 .floating-calc-btn:active {
     transform: scale(0.9); /* 터치 시 눌리는 효과 */
 }
+/* 확률계산기 버튼 숨김(2026-12, 사용자 없음). 다시 쓰려면 이 규칙만 지우면 된다. html·js 코드는 그대로 둠 */
+.floating-calc-btn { display: none !important; }
