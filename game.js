@@ -11,8 +11,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const totalBuyInCountSpanA = document.getElementById('total-buy-in-count');
     const totalBuyInFeeSpanA = document.getElementById('total-buy-in-fee');
     const gameNameInput = document.getElementById('game-name');
-    const buyInUpBtn = document.getElementById('buy-in-up');
-    const buyInDownBtn = document.getElementById('buy-in-down');
     const backToAButton = document.getElementById('back-to-a-button');
     const loadPlayersButton = document.getElementById('load-previous-players');
 
@@ -104,15 +102,15 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    buyInUpBtn.addEventListener('click', () => {
-        isDirty = true;
-        buyInAmountInput.stepUp();
-        buyInAmountInput.dispatchEvent(new Event('input'));
-    });
-    buyInDownBtn.addEventListener('click', () => {
-        isDirty = true;
-        buyInAmountInput.stepDown();
-        buyInAmountInput.dispatchEvent(new Event('input'));
+    // -1000/-100/+100/+1000 버튼: 옆 입력칸 값을 바꾸고 입력한 것처럼 알린다 (0 밑으로는 안 내려감)
+    document.querySelectorAll('.input-with-buttons').forEach(group => {
+        group.addEventListener('click', (e) => {
+            const step = Number(e.target.dataset.step);
+            if (!step) return;
+            const input = group.querySelector('input');
+            input.value = Math.max(0, (Number(input.value) || 0) + step);
+            input.dispatchEvent(new Event('input'));
+        });
     });
     buyInAmountInput.addEventListener('input', () => {
         isDirty = true;
@@ -139,6 +137,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    const lastBuyInAt = {}; // 참가자별 마지막 +1 시각. 30초 안에 같은 사람 +1은 확인창 없이 바로 추가
+
+    function addBuyIn(id) {
+        const targetPlayer = players[id];
+        targetPlayer.buyInCount++;
+        lastBuyInAt[id] = Date.now();
+        isDirty = true;
+        document.querySelector(`.buy-in-count[data-id="${id}"]`).textContent = targetPlayer.buyInCount;
+        updateTotals();
+        if (targetPlayer.buyInCount === 5) alert('너무 많이 박으시네요. 자제하세요!');
+        if (targetPlayer.buyInCount === 10) alert(`${targetPlayer.name || '이 분'}을 말리세요!!`);
+    }
+
     playerListA.addEventListener('click', (e) => {
         const id = e.target.dataset.id;
         if (!id) return;
@@ -148,10 +159,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!targetPlayer) return;
         let countChanged = false;
         if (e.target.classList.contains('btn-plus')) {
-            targetPlayer.buyInCount++;
-            countChanged = true;
-            if (targetPlayer.buyInCount === 5) alert('너무 많이 박으시네요. 자제하세요!');
-            if (targetPlayer.buyInCount === 10) alert(`${targetPlayer.name || '이 분'}을 말리세요!!`);
+            if (Date.now() - (lastBuyInAt[id] || 0) < 30000) addBuyIn(id);
+            else showConfirm(`${targetPlayer.name || `${Number(id) + 1}번`} 님의 바이인을 추가할까요?`, () => addBuyIn(id));
         } else if (e.target.classList.contains('btn-minus')) {
             if (targetPlayer.buyInCount > 0) {
                 targetPlayer.buyInCount--;
