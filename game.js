@@ -189,10 +189,15 @@ document.addEventListener('DOMContentLoaded', () => {
             alert('불러올 지난 게임 기록이 없습니다.');
             return;
         }
-        if (confirm('직전 게임 참가자 명단을 불러오시겠습니까? 현재 입력된 이름은 덮어씌워집니다.')) {
+        if (confirm('직전 게임의 참가자·바인 금액·스타팅 칩을 불러오시겠습니까? 현재 입력된 내용은 덮어씌워집니다.')) {
             isDirty = true;
             allGames.sort((a, b) => b.id - a.id);
             const lastGame = allGames[0];
+            if (lastGame.buyInAmount) buyInAmountInput.value = lastGame.buyInAmount;
+            // 스타팅 칩이 없는 예전 기록이면 x10 자동 따라가기를 유지
+            chipsEdited = !!lastGame.startingChips;
+            if (chipsEdited) startingChipsInput.value = lastGame.startingChips;
+            updateStartingChips();
             for (let i = 0; i < 12; i++) {
                 if (lastGame.players[i] && lastGame.players[i].name) {
                     players[i].name = lastGame.players[i].name;
@@ -227,6 +232,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     function renderB() {
+        const buyIn = Number(buyInAmountInput.value) || 0;
+        document.getElementById('chip-ratio').textContent = buyIn > 0
+            ? `100원당 ${((Number(startingChipsInput.value) || 0) / buyIn * 100).toLocaleString(undefined, { maximumFractionDigits: 2 })}칩으로 계산`
+            : '';
         const summaryTotalChips = document.getElementById('summary-total-chips');
         const summaryBuyInCount = document.getElementById('summary-buy-in-count');
         const summaryBuyInFee = document.getElementById('summary-buy-in-fee');

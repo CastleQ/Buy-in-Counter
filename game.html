@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>홀덤 정산기 - 게임</title>
-    <link rel="stylesheet" href="style.css?v=20261211b">
+    <link rel="stylesheet" href="style.css?v=20261211c">
 </head>
 <body>
     <div class="container">
@@ -39,7 +39,7 @@
             </div>
 
             <div class="load-players-container">
-                <button id="load-previous-players" class="btn">직전 게임 참가자 불러오기</button>
+                <button id="load-previous-players" class="btn">직전 게임 기록 불러오기</button>
             </div>
 
             <table id="player-table">
@@ -64,7 +64,10 @@
         <!-- 페이지 B: 최종 칩 정산 입력 -->
         <div id="page-b" style="display: none;">
             <h2>최종 칩 정산</h2>
-            <button id="back-to-a-button" class="btn btn-secondary">← 바인 현황 수정하기</button>
+            <div class="page-b-header">
+                <button id="back-to-a-button" class="btn btn-secondary">← 바인 현황 수정하기</button>
+                <span id="chip-ratio" class="chip-ratio"></span>
+            </div>
             <table id="result-table">
                 <thead>
                     <tr>
@@ -102,7 +105,7 @@
         </div>
     </div>
 
-    <script src="common.js?v=20261211b"></script>
-    <script src="game.js?v=20261211b"></script>
+    <script src="common.js?v=20261211c"></script>
+    <script src="game.js?v=20261211c"></script>
 </body>
 </html>
