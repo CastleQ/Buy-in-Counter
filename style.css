@@ -94,8 +94,8 @@ th { background-color: #f7f7f7; }
 .btn-minus { background-color: #dc3545; }
 .btn-plus { background-color: #28a745; }
 .btn-reset { background-color: #6c757d; }
-.btn-amount-adjust { flex: 1; font-size: 12px; padding: 9px 0; background-color: #f0f0f0; color: #333; border: 1px solid #ddd; border-radius: 0; }
-.input-with-buttons input { flex: 1.4; min-width: 0; font-size: 15px; font-weight: bold; }
+.btn-amount-adjust { flex: 0 0 50px; font-size: 12px; padding: 9px 0; background-color: #f0f0f0; color: #333; border: 1px solid #ddd; border-radius: 0; }
+.input-with-buttons input { flex: 1; min-width: 0; font-size: 15px; font-weight: bold; }
 /* 빼기는 빨강, 더하기는 파랑. 바깥쪽(큰 단위) 버튼이 더 짙다 */
 .btn-amount-adjust[data-step^="-"] { background-color: #fff2f2; color: #c82333; }
 .btn-amount-adjust[data-step^="-"]:first-child { background-color: #ffd9d9; }
