@@ -176,6 +176,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     id: Number(g.id), // 원래 번호(=게임 날짜)를 유지해야 두 번 가져오기를 막을 수 있다
                     name: '[복사됨] ' + String(g.name),
                     buyInAmount: Number(g.buyInAmount) || 0,
+                    startingChips: Number(g.startingChips) || 0,
                     players: g.players.map((p, i) => ({
                         id: i, name: String(p.name ?? '').trim(),
                         buyInCount: Number(p.buyInCount) || 0, chips: Number(p.chips) || 0, prize: Number(p.prize) || 0

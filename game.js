@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const goToBButton = document.getElementById('go-to-b-button');
     const saveGameButton = document.getElementById('save-game-button');
     const buyInAmountInput = document.getElementById('buy-in-amount');
-    const startingChipsDisplay = document.getElementById('starting-chips-display');
+    const startingChipsInput = document.getElementById('starting-chips');
     const playerListA = document.getElementById('player-list-a');
     const playerListB = document.getElementById('player-list-b');
     const totalBuyInCountSpanA = document.getElementById('total-buy-in-count');
@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let players = [];
     let gameIdToUpdate = null;
     let isDirty = false;
+    let chipsEdited = false; // 스타팅 칩을 직접 고치기 전까지는 바인 금액 x10을 따라간다
 
     // ## 2. 기능 함수들
 
@@ -52,8 +53,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateStartingChips() {
-        const buyInAmount = Number(buyInAmountInput.value) || 0;
-        startingChipsDisplay.textContent = (buyInAmount * 10).toLocaleString();
+        if (!chipsEdited) startingChipsInput.value = (Number(buyInAmountInput.value) || 0) * 10;
+    }
+
+    // 칩 1개가 몇 원인지 (바인 금액 ÷ 스타팅 칩)
+    function wonPerChip() {
+        const startingChips = Number(startingChipsInput.value);
+        return startingChips > 0 ? (Number(buyInAmountInput.value) || 0) / startingChips : 0;
     }
 
     function updateTotals() {
@@ -112,6 +118,10 @@ document.addEventListener('DOMContentLoaded', () => {
         isDirty = true;
         updateStartingChips();
         updateTotals();
+    });
+    startingChipsInput.addEventListener('input', () => {
+        isDirty = true;
+        chipsEdited = true;
     });
 
     playerListA.addEventListener('change', (e) => {
@@ -187,6 +197,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- B페이지 및 저장 관련 로직 ---
     goToBButton.addEventListener('click', () => {
+        if (!(Number(startingChipsInput.value) > 0)) { alert('스타팅 칩을 입력해주세요.'); return; }
         const nameInputs = document.querySelectorAll('.player-name');
         nameInputs.forEach((input, index) => {
             players[index].name = input.value.trim();
@@ -215,7 +226,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const buyInAmount = Number(buyInAmountInput.value) || 0;
         players.forEach((player) => {
             if (!player.name) return;
-            player.prize = (player.chips / 10) - (player.buyInCount * buyInAmount);
+            player.prize = Math.round(player.chips * wonPerChip() - player.buyInCount * buyInAmount);
             totalChips += player.chips;
             totalBuyInForB += player.buyInCount;
             const row = document.createElement('tr');
@@ -229,7 +240,7 @@ document.addEventListener('DOMContentLoaded', () => {
         summaryBuyInCount.textContent = totalBuyInForB;
         summaryBuyInFee.textContent = `₩${totalFeeForB.toLocaleString()}`;
 
-        const discrepancy = (totalFeeForB * 10) - totalChips;
+        const discrepancy = totalBuyInForB * (Number(startingChipsInput.value) || 0) - totalChips;
         if (discrepancy > 0) {
             totalCheckText.innerHTML = `※${discrepancy.toLocaleString()}칩 만큼 칩을 <strong class="prize-minus">'덜'</strong> 셌어요!※`;
             totalCheckText.style.display = 'block';
@@ -266,12 +277,14 @@ document.addEventListener('DOMContentLoaded', () => {
             if (gameIndex > -1) {
                 allGames[gameIndex].name = gameNameInput.value;
                 allGames[gameIndex].buyInAmount = Number(buyInAmountInput.value);
+                allGames[gameIndex].startingChips = Number(startingChipsInput.value);
                 allGames[gameIndex].players = currentPlayersData;
             }
         } else {
             const newGame = {
                 id: Date.now(), name: gameNameInput.value,
                 buyInAmount: Number(buyInAmountInput.value),
+                startingChips: Number(startingChipsInput.value),
                 players: currentPlayersData
             };
             allGames.push(newGame);
@@ -288,6 +301,9 @@ document.addEventListener('DOMContentLoaded', () => {
         gameIdToUpdate = gameData.id;
         gameNameInput.value = gameData.name;
         buyInAmountInput.value = gameData.buyInAmount || 5000;
+        // 예전 기록엔 스타팅 칩이 없어서, 그때 규칙(바인 금액 x10)으로 채운다
+        startingChipsInput.value = gameData.startingChips || Number(buyInAmountInput.value) * 10;
+        chipsEdited = true;
         const loadedPlayers = gameData.players.map((p, index) => ({
             id: index, name: p.name || '', buyInCount: p.buyInCount || 0,
             chips: p.chips || 0, prize: p.prize || 0
