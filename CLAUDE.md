@@ -18,4 +18,5 @@
 
 ## 확인·배포
 - 확인: Playwright로 `file:///.../index.html` 열어 시나리오 실행(dialog는 `page.once('dialog')`로 처리)
+- css/js를 바꾸면 세 html의 `?v=날짜` 값을 올릴 것. GitHub Pages가 10분 캐시라 안 올리면 새 html+옛 css가 섞여 화면이 깨져 보임
 - 배포: `main`에 push하면 GitHub Pages(https://castleq.github.io/Buy-in-Counter/)에 1분 안팎으로 반영

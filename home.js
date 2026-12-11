@@ -49,8 +49,8 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-    // 업데이트 안내: 버전마다 한 번만. 다음 업데이트 땐 index.html 문구와 이 값을 같이 바꾼다
-    const UPDATE_NOTICE = '2026-12';
+    // 업데이트 안내: '이제 그만보기'를 체크하고 닫을 때까지 홈에 올 때마다 뜬다. 다음 업데이트 땐 index.html 문구와 이 값을 같이 바꾼다
+    const UPDATE_NOTICE = '2026-12-11';
     const updateModal = document.getElementById('update-modal');
     let seenNotice = null;
     try { seenNotice = localStorage.getItem('updateNoticeSeen'); } catch (e) {}
@@ -58,6 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
         updateModal.style.display = 'flex';
         document.getElementById('update-modal-close').onclick = () => {
             updateModal.style.display = 'none';
+            if (!document.getElementById('update-modal-dismiss').checked) return;
             try { localStorage.setItem('updateNoticeSeen', UPDATE_NOTICE); } catch (e) {}
         };
     }
