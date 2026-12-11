@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 업데이트 안내: '이제 그만보기'를 체크하고 닫을 때까지 홈에 올 때마다 뜬다. 다음 업데이트 땐 index.html 문구와 이 값을 같이 바꾼다
-    const UPDATE_NOTICE = '2026-12-11';
+    const UPDATE_NOTICE = '2026-12-11b';
     const updateModal = document.getElementById('update-modal');
     let seenNotice = null;
     try { seenNotice = localStorage.getItem('updateNoticeSeen'); } catch (e) {}
@@ -189,6 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const importedGame = {
                     id: Number(g.id), // 원래 번호(=게임 날짜)를 유지해야 두 번 가져오기를 막을 수 있다
                     name: '[복사됨] ' + String(g.name),
+                    imported: true,
                     buyInAmount: Number(g.buyInAmount) || 0,
                     startingChips: Number(g.startingChips) || 0,
                     players: g.players.map((p, i) => ({

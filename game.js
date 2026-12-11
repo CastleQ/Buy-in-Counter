@@ -183,33 +183,41 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
     
-    loadPlayersButton.addEventListener('click', () => {
+    // 내가 직접 저장한 가장 최근 게임. 공유받은 기록(다른 테이블)은 뺀다
+    function findLastOwnGame() {
         const allGames = JSON.parse(localStorage.getItem('holdemGames')) || [];
-        if (allGames.length === 0) {
+        return allGames
+            .filter(g => !g.imported && !String(g.name).startsWith('[복사됨]'))
+            .sort((a, b) => b.id - a.id)[0];
+    }
+
+    function loadLastGame(lastGame) {
+        isDirty = true;
+        if (lastGame.buyInAmount) buyInAmountInput.value = lastGame.buyInAmount;
+        // 스타팅 칩이 없는 예전 기록이면 x10 자동 따라가기를 유지
+        chipsEdited = !!lastGame.startingChips;
+        if (chipsEdited) startingChipsInput.value = lastGame.startingChips;
+        updateStartingChips();
+        for (let i = 0; i < 12; i++) {
+            if (lastGame.players[i] && lastGame.players[i].name) {
+                players[i].name = lastGame.players[i].name;
+                players[i].buyInCount = 1;
+            } else {
+                players[i].name = '';
+                players[i].buyInCount = 0;
+            }
+        }
+        initialRenderA();
+        updateTotals();
+    }
+
+    loadPlayersButton.addEventListener('click', () => {
+        const lastGame = findLastOwnGame();
+        if (!lastGame) {
             alert('불러올 지난 게임 기록이 없습니다.');
             return;
         }
-        if (confirm('직전 게임의 참가자·바인 금액·스타팅 칩을 불러오시겠습니까? 현재 입력된 내용은 덮어씌워집니다.')) {
-            isDirty = true;
-            allGames.sort((a, b) => b.id - a.id);
-            const lastGame = allGames[0];
-            if (lastGame.buyInAmount) buyInAmountInput.value = lastGame.buyInAmount;
-            // 스타팅 칩이 없는 예전 기록이면 x10 자동 따라가기를 유지
-            chipsEdited = !!lastGame.startingChips;
-            if (chipsEdited) startingChipsInput.value = lastGame.startingChips;
-            updateStartingChips();
-            for (let i = 0; i < 12; i++) {
-                if (lastGame.players[i] && lastGame.players[i].name) {
-                    players[i].name = lastGame.players[i].name;
-                    players[i].buyInCount = 1;
-                } else {
-                    players[i].name = '';
-                    players[i].buyInCount = 0;
-                }
-            }
-            initialRenderA();
-            updateTotals();
-        }
+        if (confirm('직전 게임의 참가자·바인 금액·스타팅 칩을 불러오시겠습니까? 현재 입력된 내용은 덮어씌워집니다.')) loadLastGame(lastGame);
     });
 
     // --- B페이지 및 저장 관련 로직 ---
@@ -353,6 +361,14 @@ document.addEventListener('DOMContentLoaded', () => {
     updateStartingChips();
     initialRenderA();
     updateTotals();
+
+    // 새 게임인데 12시간 안에 저장한 게임이 있으면 이어서 불러올지 묻는다 (자정 넘겨 치는 경우 때문에 '오늘' 대신 12시간)
+    if (!gameIdToUpdate) {
+        const lastGame = findLastOwnGame();
+        if (lastGame && Date.now() - lastGame.id < 12 * 60 * 60 * 1000) {
+            showConfirm('이전 게임의 참가자와 바인 금액:스타팅 칩을 불러올까요?', () => loadLastGame(lastGame));
+        }
+    }
     
     // ## 5. 페이지 이탈 방지 경고창
     window.addEventListener('beforeunload', (event) => {
