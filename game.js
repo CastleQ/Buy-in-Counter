@@ -137,17 +137,24 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    const lastBuyInAt = {}; // 참가자별 마지막 +1 시각. 30초 안에 같은 사람 +1은 확인창 없이 바로 추가
+    // +1, -1 각각 참가자별 마지막으로 누른 시각. 30초 안에 같은 사람의 같은 버튼은 확인창 없이 바로 반영
+    const lastChangeAt = { 1: {}, '-1': {} };
 
-    function addBuyIn(id) {
+    function changeBuyIn(id, delta) {
         const targetPlayer = players[id];
-        targetPlayer.buyInCount++;
-        lastBuyInAt[id] = Date.now();
+        targetPlayer.buyInCount = Math.max(0, targetPlayer.buyInCount + delta);
+        lastChangeAt[delta][id] = Date.now();
         isDirty = true;
         document.querySelector(`.buy-in-count[data-id="${id}"]`).textContent = targetPlayer.buyInCount;
         updateTotals();
-        if (targetPlayer.buyInCount === 5) alert('너무 많이 박으시네요. 자제하세요!');
-        if (targetPlayer.buyInCount === 10) alert(`${targetPlayer.name || '이 분'}을 말리세요!!`);
+        if (delta > 0 && targetPlayer.buyInCount === 5) alert('너무 많이 박으시네요. 자제하세요!');
+        if (delta > 0 && targetPlayer.buyInCount === 10) alert(`${targetPlayer.name || '이 분'}을 말리세요!!`);
+    }
+
+    function confirmBuyIn(id, delta) {
+        if (Date.now() - (lastChangeAt[delta][id] || 0) < 30000) return changeBuyIn(id, delta);
+        const who = players[id].name || `${Number(id) + 1}번`;
+        showConfirm(`${who} 님의 바이인을 ${delta > 0 ? '추가' : '취소'}할까요?`, () => changeBuyIn(id, delta));
     }
 
     playerListA.addEventListener('click', (e) => {
@@ -159,13 +166,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!targetPlayer) return;
         let countChanged = false;
         if (e.target.classList.contains('btn-plus')) {
-            if (Date.now() - (lastBuyInAt[id] || 0) < 30000) addBuyIn(id);
-            else showConfirm(`${targetPlayer.name || `${Number(id) + 1}번`} 님의 바이인을 추가할까요?`, () => addBuyIn(id));
+            confirmBuyIn(id, 1);
         } else if (e.target.classList.contains('btn-minus')) {
-            if (targetPlayer.buyInCount > 0) {
-                targetPlayer.buyInCount--;
-                countChanged = true;
-            }
+            if (targetPlayer.buyInCount > 0) confirmBuyIn(id, -1);
         } else if (e.target.classList.contains('btn-reset')) {
             if (confirm('정말 0으로 초기화 하시겠습니까?')) {
                 targetPlayer.buyInCount = 0;

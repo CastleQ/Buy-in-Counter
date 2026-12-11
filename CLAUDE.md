@@ -8,6 +8,7 @@
 - `summary.html`+`summary.js`: 선택 게임 합산 정산(`sessionStorage.selectedGameIds`)
 - `common.js`: 공용 함수(`esc`). 세 html 모두 각 페이지 js보다 먼저 불러온다
 - 상금(원) = 남은 칩 × (바인 금액 ÷ 스타팅 칩) − 바인 횟수 × 바인 금액. 게임 저장 때 계산해 `prize`로 저장, 정산 화면은 합산만. `startingChips` 없는 예전 기록은 바인 금액 x10
+- 업데이트 안내창: `index.html`의 `#update-modal` 문구 + `home.js`의 `UPDATE_NOTICE` 값을 함께 바꾸면 모두에게 한 번 다시 뜬다
 - 게임 `id` = 생성 시각(`Date.now()`), 화면의 게임 날짜로도 쓰임 → 바꾸지 말 것
 
 ## 함정

@@ -74,6 +74,11 @@ th { background-color: #f7f7f7; }
 .modal-content { background: white; padding: 20px; border-radius: 8px; max-width: 300px; width: 80%; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
 .modal-buttons { display: flex; gap: 10px; margin-top: 20px; }
 .modal-buttons button { flex: 1; margin: 0; padding: 12px 0; }
+.update-notice { max-width: 340px; max-height: 80vh; overflow-y: auto; text-align: left; }
+.update-notice h3 { margin: 0 0 10px; text-align: center; font-size: 17px; }
+.update-notice h4 { margin: 14px 0 6px; font-size: 14px; }
+.update-notice ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: #444; }
+.update-notice li { margin-bottom: 6px; }
 
 /* [기존: 메시지 박스 스타일] */
 .message-box { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 10px 20px; border-radius: 20px; font-size: 14px; z-index: 1100; box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
@@ -85,7 +90,12 @@ th { background-color: #f7f7f7; }
 .btn-plus { background-color: #28a745; }
 .btn-reset { background-color: #6c757d; }
 .btn-amount-adjust { flex: 1; font-size: 13px; padding: 9px 0; background-color: #f0f0f0; color: #333; border: 1px solid #ddd; border-radius: 0; }
-.input-with-buttons input { flex: 1.4; min-width: 0; }
+.input-with-buttons input { flex: 1.4; min-width: 0; font-size: 16px; font-weight: bold; }
+/* 빼기는 빨강, 더하기는 초록. 바깥쪽(큰 단위) 버튼이 더 짙다 */
+.btn-amount-adjust[data-step^="-"] { background-color: #fdecee; color: #c82333; }
+.btn-amount-adjust[data-step^="-"]:first-child { background-color: #f5bcc3; }
+.btn-amount-adjust:not([data-step^="-"]) { background-color: #e6f5ea; color: #1e7e34; }
+.btn-amount-adjust:not([data-step^="-"]):last-child { background-color: #b3dfbf; }
 .input-with-buttons .btn-amount-adjust:first-child { border-radius: 4px 0 0 4px; }
 .input-with-buttons .btn-amount-adjust:last-child { border-radius: 0 4px 4px 0; }
 

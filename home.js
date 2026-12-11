@@ -49,6 +49,19 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
+    // 업데이트 안내: 버전마다 한 번만. 다음 업데이트 땐 index.html 문구와 이 값을 같이 바꾼다
+    const UPDATE_NOTICE = '2026-12';
+    const updateModal = document.getElementById('update-modal');
+    let seenNotice = null;
+    try { seenNotice = localStorage.getItem('updateNoticeSeen'); } catch (e) {}
+    if (updateModal && seenNotice !== UPDATE_NOTICE) {
+        updateModal.style.display = 'flex';
+        document.getElementById('update-modal-close').onclick = () => {
+            updateModal.style.display = 'none';
+            try { localStorage.setItem('updateNoticeSeen', UPDATE_NOTICE); } catch (e) {}
+        };
+    }
+
     // ## 3. 게임 리스트 렌더링 함수
     function renderGameList() {
         if (allGames.length === 0) {
