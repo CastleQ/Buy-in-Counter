@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>홀덤 정산기 - 홈</title>
-    <link rel="stylesheet" href="style.css?v=20261231a">
+    <link rel="stylesheet" href="style.css?v=20261231b">
 </head>
 <body>
     <div class="container">
@@ -14,7 +14,10 @@
         <a href="game.html" class="btn btn-primary btn-full">+ 새로운 게임 시작하기</a>
         
         <hr>
-        <h2>지난 게임 기록</h2>
+        <div class="list-header">
+            <button id="select-all-button" class="btn btn-select-all">전체 선택</button>
+            <h2>지난 게임 기록</h2>
+        </div>
         <div id="game-list">
             <p>아직 기록된 게임이 없습니다.</p>
         </div>
@@ -26,7 +29,6 @@
                 <button id="delete-selected-button" class="btn btn-delete-batch">선택한 게임 삭제하기</button>
             </div>
             <div class="batch-action-buttons">
-                <button id="select-all-button" class="btn btn-select-all">전체 선택</button>
                 <button id="import-game-button" class="btn btn-import">📥 공유받은 게임 가져오기</button>
             </div>
         </div>
@@ -87,7 +89,7 @@
     <!-- 알림 메시지 박스 -->
     <div id="message-box" class="message-box" style="display: none; bottom: 160px; pointer-events: none;"></div>
 
-    <script src="common.js?v=20261231a"></script>
-    <script src="home.js?v=20261231a"></script>
+    <script src="common.js?v=20261231b"></script>
+    <script src="home.js?v=20261231b"></script>
 </body>
 </html>
