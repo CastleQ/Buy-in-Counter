@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const calculateButton = document.getElementById('calculate-button');
     // [NEW: 일괄 삭제 및 가져오기 버튼 요소 추가]
     const deleteSelectedButton = document.getElementById('delete-selected-button');
+    const selectAllButton = document.getElementById('select-all-button');
     const importGameButton = document.getElementById('import-game-button');
     // [NEW: 확률계산기 플로팅 버튼 요소 추가]
     const floatingCalcBtn = document.getElementById('floating-calc-btn');
@@ -63,6 +64,18 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
+    function allChecked() {
+        return !gameListDiv.querySelector('.game-checkbox:not(:checked)');
+    }
+
+    // 체크 상태에 맞춰 줄 표시와 '전체 선택/해제' 글자를 맞춘다
+    function syncChecks() {
+        gameListDiv.querySelectorAll('.game-checkbox').forEach(cb => {
+            cb.closest('.game-item').classList.toggle('is-checked', cb.checked);
+        });
+        selectAllButton.textContent = allChecked() ? '전체 해제' : '전체 선택';
+    }
+
     // ## 3. 게임 리스트 렌더링 함수
     function renderGameList() {
         if (allGames.length === 0) {
@@ -70,6 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
             calculateButton.style.display = 'none';
             // [NEW: 기록 없을 때 일괄 삭제 버튼 숨김]
             if (deleteSelectedButton) deleteSelectedButton.style.display = 'none';
+            selectAllButton.style.display = 'none';
             return;
         }
 
@@ -96,6 +110,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // [NEW: 기록 있으면 버튼들 노출]
         calculateButton.style.display = 'block';
         if (deleteSelectedButton) deleteSelectedButton.style.display = 'block';
+        selectAllButton.style.display = 'block';
+        syncChecks();
     }
 
     // ## 4. 이벤트 처리 (위임 방식)
@@ -223,15 +239,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    gameListDiv.addEventListener('change', (e) => {
-        if (e.target.classList.contains('game-checkbox')) {
-            const gameItem = e.target.closest('.game-item');
-            if (e.target.checked) {
-                gameItem.classList.add('is-checked');
-            } else {
-                gameItem.classList.remove('is-checked');
-            }
-        }
+    gameListDiv.addEventListener('change', syncChecks);
+    // 뒤로 가기로 돌아오면 브라우저가 체크만 되살리므로 화면을 다시 맞춘다
+    window.addEventListener('pageshow', syncChecks);
+
+    selectAllButton.addEventListener('click', () => {
+        const check = !allChecked();
+        gameListDiv.querySelectorAll('.game-checkbox').forEach(cb => { cb.checked = check; });
+        syncChecks();
     });
 
     calculateButton.addEventListener('click', () => {
